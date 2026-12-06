@@ -7,9 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(translator_of_arithmetic_operations
     src/main.cpp
-    src/lexer/lexer.cpp
-    src/parser/parser.cpp
-    src/evaluator/evaluator.cpp
+    src/lexer/lexer.h
+    src/parser/parser.h
+    src/evaluator/evaluator.h
 )
 
 target_include_directories(translator_of_arithmetic_operations PRIVATE
