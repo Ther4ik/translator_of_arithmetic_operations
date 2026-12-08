@@ -8,6 +8,7 @@ enum class TokenType
     NUMBER,
     PLUS,
     MINUS,
+    UNARYMINUS,
     MULTIPLY,
     DIVIDE,
     LEFTPAREN,
@@ -15,10 +16,10 @@ enum class TokenType
     END
 };
 
-struct Token                           // cтруктура отдельного токена
+struct Token                             // cтруктура отдельного токена
 {
     TokenType type;                      
-    std::string lexeme;                  // хотел сделать char, но так как число может быть 123,то string  
+    std::string lexeme;                  
     std::size_t position;                 
     std::optional<double> numberValue;    
 };

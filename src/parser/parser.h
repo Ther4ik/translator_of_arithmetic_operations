@@ -1,3 +1,162 @@
-#ifndef __PARSER.H__
-#define __PARSER.H__
+#ifndef __PARSER_H__
+#define __PARSER_H__
+#include <vector>
+#include <stdexcept>
+#include <string>
+#include "../common/token.h"
+#include "myStack.h"
+
+bool isBinaryOperator(TokenType type) 
+{
+    return type == TokenType::PLUS || type == TokenType::MINUS || type == TokenType::MULTIPLY || type == TokenType::DIVIDE;
+}
+
+bool isOperator(TokenType type)                
+{
+    return isBinaryOperator(type) || type == TokenType::UNARYMINUS;
+}
+
+int getPrecedence(TokenType type)
+{
+    switch (type)
+    {
+    case TokenType::MINUS:
+    case TokenType::PLUS:
+        return 1;
+
+    case TokenType::DIVIDE:
+    case TokenType::MULTIPLY:
+        return 2;
+
+    case TokenType::UNARYMINUS:
+        return 3;
+
+    default:
+        return -1;
+    }
+}
+
+[[noreturn]] void syntaxError(const std::string& message, std::size_t position)
+{
+    throw std::runtime_error(message + " at position " + std::to_string(position));
+}
+
+class Parser
+{
+public:
+    std::vector<Token> parse(const std::vector<Token>& tokens) const                    // проверяет выражение и преобразует его в запись для вычисления
+    {
+        std::vector<Token> output; 
+        myStack<Token> operatorStack;
+         
+        bool expectOperand = true;  //изначально мы ждём операнд = число
+
+        for (std::size_t i = 0; i < tokens.size(); ++i)
+        {
+            const Token& currentToken = tokens[i];
+
+            if (currentToken.type == TokenType::END)
+            {
+                if (i == 0)
+                    syntaxError("Empty expression", currentToken.position);
+
+                if (i != tokens.size() - 1)
+                    syntaxError("Tokens after end of expression",tokens[i + 1].position);
+
+                if (expectOperand)
+                    syntaxError("Expected operand before end of expression",currentToken.position);
+
+
+                while (!operatorStack.empty())
+                {
+                        if (operatorStack.top().type == TokenType::LEFTPAREN)
+                            syntaxError("Unclosed opening parenthesis",operatorStack.top().position);
+
+                        output.push_back(operatorStack.top());
+                        operatorStack.pop();
+                }
+
+                return output;
+            }
+
+            if (currentToken.type == TokenType::NUMBER)
+            {
+                if (!expectOperand)
+                    syntaxError("Missing operator before number",currentToken.position);
+
+                output.push_back(currentToken);
+                expectOperand = false;
+
+                continue;
+            }
+
+            if (currentToken.type == TokenType::LEFTPAREN)       
+            {
+                if (!expectOperand)
+                    syntaxError("Missing operator before opening parenthesis",currentToken.position);
+
+                operatorStack.push(currentToken);
+                continue;
+            }
+
+            if (currentToken.type == TokenType::RIGHTPAREN)
+            {
+                if (expectOperand)
+                    syntaxError("Expected operand before closing parenthesis", currentToken.position);
+
+                bool foundLeftParen = false;
+
+                while (!operatorStack.empty())
+                {
+                    if (operatorStack.top().type == TokenType::LEFTPAREN)
+                    {
+                        operatorStack.pop();
+                        foundLeftParen = true;
+                        break;
+                    }
+
+                    output.push_back(operatorStack.top());
+                    operatorStack.pop();
+                }
+
+                if (!foundLeftParen)
+                    syntaxError("Unmatched closing parenthesis",currentToken.position);
+
+                expectOperand = false;
+                continue;
+            }
+
+            if (currentToken.type == TokenType::MINUS && expectOperand)
+            {
+                Token unaryMinus = currentToken;
+                unaryMinus.type = TokenType::UNARYMINUS;
+
+                operatorStack.push(unaryMinus);
+                continue;
+            }
+
+            if (isBinaryOperator(currentToken.type))
+            {
+                if (expectOperand)
+                    syntaxError("Operator without left operand",currentToken.position);
+
+                // переносим операторы с большим или равным приоритетом в output
+                while (!operatorStack.empty() && isOperator(operatorStack.top().type) && getPrecedence(operatorStack.top().type) >= getPrecedence(currentToken.type))
+                {
+                    output.push_back(operatorStack.top());
+                    operatorStack.pop();
+                }
+
+                operatorStack.push(currentToken);
+                expectOperand = true;
+
+                continue;
+            }
+
+            syntaxError("Unexpected token", currentToken.position);
+        }
+
+        throw std::runtime_error("Missing End token");
+    };
+};
 #endif  // __PARSER.H__
