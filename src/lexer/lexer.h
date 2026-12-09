@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 #include <cctype>
-
+#include <stdexcept>
 #include "../common/token.h"
 
 class Lexer

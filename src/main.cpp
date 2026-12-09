@@ -76,7 +76,6 @@ namespace
         if (expression == "back")
         {
             loop = false;
-            clearScreen();
             return;
         }
 
@@ -112,6 +111,7 @@ int main()
 
     while (true)
     {
+        clearScreen();
         show();
 
         std::string choice;
