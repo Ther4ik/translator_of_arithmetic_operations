@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include "../common/token.h"
-#include "myStack.h"
+#include "../common/myStack.h"
 
 bool isBinaryOperator(TokenType type) 
 {

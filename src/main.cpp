@@ -1,14 +1,14 @@
 #include <iostream>
+#include <string>
 #include "lexer/lexer.h"
 #include "parser/parser.h"
-
-
-
+#include "evaluator/evaluator.h"
 
 int main()
 {
     Lexer lexer;
     Parser parser;
+    Evaluator evaluator;
 
     std::string expression;
 
@@ -37,21 +37,12 @@ int main()
 
             std::vector<Token> rpn = parser.parse(tokens);
 
-            std::cout << "RPN: ";
+            double result = evaluator.evaluate(rpn);
 
-            for (const Token& token : rpn)
-            {
-                if (token.type == TokenType::UNARYMINUS)
-                {
-                    std::cout << "UNARY_MINUS ";
-                }
-                else
-                {
-                    std::cout << token.lexeme << " ";
-                }
-            }
-
-            std::cout << '\n';
+            // Диагностика Evaluator
+            std::cout << "\n--- EVALUATOR ---\n";
+            std::cout << "Result: [" << result << "]\n\n";
+            
         }
         catch (const std::exception& e)
         {

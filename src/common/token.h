@@ -2,6 +2,7 @@
 #define __TOKEN_H__
 #include <optional>
 #include <cstddef>
+#include <string>
 
 enum class TokenType
 {
