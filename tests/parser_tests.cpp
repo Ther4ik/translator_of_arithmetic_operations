@@ -307,3 +307,67 @@ TEST_F(ParserTests, UnaryPlusAfterMultiplication)
     EXPECT_EQ(rpn[2].type, TokenType::MULTIPLY);
 }
 
+// число перед скобками: 2(3+4)
+TEST_F(ParserTests, ImplicitMultiplicationBeforeParentheses)
+{
+    auto rpn = parse({
+        number(2),
+        operation(TokenType::LEFTPAREN),
+        number(3),
+        operation(TokenType::PLUS),
+        number(4),
+        operation(TokenType::RIGHTPAREN)
+        });
+
+    ASSERT_EQ(rpn.size(), 5);
+
+    EXPECT_EQ(rpn[0].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[1].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[2].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[3].type, TokenType::PLUS);
+    EXPECT_EQ(rpn[4].type, TokenType::MULTIPLY);
+}
+
+// 2. Скобки перед числом: (2+3)4
+TEST_F(ParserTests, ImplicitMultiplicationAfterParentheses)
+{
+    auto rpn = parse({
+        operation(TokenType::LEFTPAREN),
+        number(2),
+        operation(TokenType::PLUS),
+        number(3),
+        operation(TokenType::RIGHTPAREN),
+        number(4)
+        });
+
+    ASSERT_EQ(rpn.size(), 5);
+
+    EXPECT_EQ(rpn[2].type, TokenType::PLUS);
+    EXPECT_EQ(rpn[3].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[4].type, TokenType::MULTIPLY);
+}
+
+// умножение двух скобочных выражений
+TEST_F(ParserTests, ImplicitMultiplicationBetweenParentheses)
+{
+    auto rpn = parse({
+        operation(TokenType::LEFTPAREN),
+        number(2),
+        operation(TokenType::PLUS),
+        number(3),
+        operation(TokenType::RIGHTPAREN),
+
+        operation(TokenType::LEFTPAREN),
+        number(4),
+        operation(TokenType::PLUS),
+        number(5),
+        operation(TokenType::RIGHTPAREN)
+        });
+
+    ASSERT_EQ(rpn.size(), 7);
+
+    EXPECT_EQ(rpn[2].type, TokenType::PLUS);
+    EXPECT_EQ(rpn[5].type, TokenType::PLUS);
+    EXPECT_EQ(rpn[6].type, TokenType::MULTIPLY);
+}
+

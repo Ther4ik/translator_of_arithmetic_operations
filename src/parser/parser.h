@@ -56,6 +56,29 @@ public:
     {
         std::vector<Token> output; 
         myStack<Token> operatorStack;
+
+        auto pushOperator = [&](const Token& op)
+        {
+                while (!operatorStack.empty() && isOperator(operatorStack.top().type))
+                {
+                    TokenType topType = operatorStack.top().type;
+
+                    int topPrecedence = getPrecedence(topType);
+                    int currentPrecedence = getPrecedence(op.type);
+
+                    if (topPrecedence > currentPrecedence || (topPrecedence == currentPrecedence && !isRightAssociative(op.type)))
+                    {
+                        output.push_back(operatorStack.top());
+                        operatorStack.pop();
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                operatorStack.push(op);
+        };
          
         bool expectOperand = true;  //изначально мы ждём операнд = числоh
 
@@ -90,18 +113,32 @@ public:
             if (currentToken.type == TokenType::NUMBER)
             {
                 if (!expectOperand)
-                    syntaxError("Missing operator before number",currentToken.position);
+                {
+                    if (i > 0 && tokens[i - 1].type == TokenType::RIGHTPAREN)
+                    {
+                        Token implicitMultiply = {TokenType::MULTIPLY,"*",currentToken.position,std::nullopt};
+
+                        pushOperator(implicitMultiply);
+                        expectOperand = true;
+                    }
+                    else
+                        syntaxError("Missing operator before number",currentToken.position);
+                }
 
                 output.push_back(currentToken);
                 expectOperand = false;
 
                 continue;
             }
-
-            if (currentToken.type == TokenType::LEFTPAREN)       
+            
+            if (currentToken.type == TokenType::LEFTPAREN)
             {
                 if (!expectOperand)
-                    syntaxError("Missing operator before opening parenthesis",currentToken.position);
+                {
+                    Token implicitMultiply = { TokenType::MULTIPLY, "*",currentToken.position,std::nullopt };
+                    pushOperator(implicitMultiply);
+                    expectOperand = true;
+                }
 
                 operatorStack.push(currentToken);
                 continue;
@@ -150,30 +187,12 @@ public:
 
             if (isBinaryOperator(currentToken.type))
             {
-                if (expectOperand)
+                if (expectOperand) 
                     syntaxError("Operator without left operand",currentToken.position);
 
-                while (!operatorStack.empty() && isOperator(operatorStack.top().type))
-                {
-                    TokenType topType = operatorStack.top().type; //какой оператор сейчас находится в стеке
+                pushOperator(currentToken);
 
-                    int topPrecedence = getPrecedence(topType);
-                    int currentPrecedence = getPrecedence(currentToken.type);
-
-                    if (topPrecedence > currentPrecedence || (topPrecedence == currentPrecedence && !isRightAssociative(currentToken.type)))
-                    {
-                        output.push_back(operatorStack.top());
-                        operatorStack.pop();
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-
-                operatorStack.push(currentToken);
                 expectOperand = true;
-
                 continue;
             }
 
