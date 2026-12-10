@@ -80,11 +80,26 @@ public:
                 operatorStack.push(op);
         };
          
-        bool expectOperand = true;  //изначально мы ждём операнд = числоh
+        bool expectOperand = true;  //изначально мы ждём операнд = число
+
+        int consecutiveSigns = 0;
+
 
         for (std::size_t i = 0; i < tokens.size(); ++i)
         {
             const Token& currentToken = tokens[i];
+
+            if (currentToken.type == TokenType::PLUS || currentToken.type == TokenType::MINUS)
+            {
+                consecutiveSigns++;
+
+                if (consecutiveSigns > 2)
+                    syntaxError("Too many consecutive signs (maximum is 2)",currentToken.position);
+            }
+            else
+            {
+                consecutiveSigns = 0;                    // любой другой токен прерывает последовательность знаков
+            }
             
             if (currentToken.type == TokenType::END)
             {
