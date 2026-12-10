@@ -8,12 +8,17 @@
 
 bool isBinaryOperator(TokenType type) 
 {
-    return type == TokenType::PLUS || type == TokenType::MINUS || type == TokenType::MULTIPLY || type == TokenType::DIVIDE;
+    return type == TokenType::PLUS || type == TokenType::MINUS || type == TokenType::MULTIPLY || type == TokenType::DIVIDE || type == TokenType::POWER;
 }
 
 bool isOperator(TokenType type)                
 {
     return isBinaryOperator(type) || type == TokenType::UNARYMINUS;
+}
+
+bool isRightAssociative(TokenType type)
+{
+    return type == TokenType::POWER || type == TokenType::UNARYMINUS;
 }
 
 int getPrecedence(TokenType type)
@@ -30,6 +35,9 @@ int getPrecedence(TokenType type)
 
     case TokenType::UNARYMINUS:
         return 3;
+
+    case TokenType::POWER:
+        return 4;
 
     default:
         return -1;
@@ -49,12 +57,12 @@ public:
         std::vector<Token> output; 
         myStack<Token> operatorStack;
          
-        bool expectOperand = true;  //изначально мы ждём операнд = число
+        bool expectOperand = true;  //изначально мы ждём операнд = числоh
 
         for (std::size_t i = 0; i < tokens.size(); ++i)
         {
             const Token& currentToken = tokens[i];
-
+            
             if (currentToken.type == TokenType::END)
             {
                 if (i == 0)
@@ -126,6 +134,11 @@ public:
                 continue;
             }
 
+            if (currentToken.type == TokenType::PLUS && expectOperand)
+            {
+                continue;
+            }
+
             if (currentToken.type == TokenType::MINUS && expectOperand)
             {
                 Token unaryMinus = currentToken;
@@ -140,11 +153,22 @@ public:
                 if (expectOperand)
                     syntaxError("Operator without left operand",currentToken.position);
 
-                // переносим операторы с большим или равным приоритетом в output
-                while (!operatorStack.empty() && isOperator(operatorStack.top().type) && getPrecedence(operatorStack.top().type) >= getPrecedence(currentToken.type))
+                while (!operatorStack.empty() && isOperator(operatorStack.top().type))
                 {
-                    output.push_back(operatorStack.top());
-                    operatorStack.pop();
+                    TokenType topType = operatorStack.top().type; //какой оператор сейчас находится в стеке
+
+                    int topPrecedence = getPrecedence(topType);
+                    int currentPrecedence = getPrecedence(currentToken.type);
+
+                    if (topPrecedence > currentPrecedence || (topPrecedence == currentPrecedence && !isRightAssociative(currentToken.type)))
+                    {
+                        output.push_back(operatorStack.top());
+                        operatorStack.pop();
+                    }
+                    else
+                    {
+                        break;
+                    }
                 }
 
                 operatorStack.push(currentToken);

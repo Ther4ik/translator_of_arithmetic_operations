@@ -40,6 +40,7 @@ public:
 			case TokenType::MINUS:
 			case TokenType::MULTIPLY:
 			case TokenType::DIVIDE:
+			case TokenType::POWER:
 			{
 				if (numberStack.empty())
 					throw std::runtime_error("Not enough operands for binary operator");
@@ -75,6 +76,11 @@ public:
 						throw std::runtime_error("Division by zero");
 
 					result = leftOperand / rightOperand;
+					break;
+				}
+				case TokenType::POWER:
+				{
+					result = std::pow(leftOperand, rightOperand);
 					break;
 				}
 

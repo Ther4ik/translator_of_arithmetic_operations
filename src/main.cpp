@@ -28,8 +28,7 @@ namespace
         std::cout << "Select an option: ";
     }
 
-    void printRpn(
-        const std::vector<Token>& rpn)
+    void printRpn(const std::vector<Token>& rpn)
     {
         for (const Token& token : rpn)
         {
@@ -52,6 +51,9 @@ namespace
                 break;
             case TokenType::DIVIDE:
                 std::cout << "/";
+                break;
+            case TokenType::POWER:
+                std::cout << "^";
                 break;
             default:
                 std::cout << "<?>";

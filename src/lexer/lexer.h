@@ -69,6 +69,10 @@ public:
                     tokens.push_back({ TokenType::DIVIDE,"/",i,std::nullopt });
                     break;
 
+                case '^':
+                    tokens.push_back({ TokenType::POWER,"^",i,std::nullopt });
+                    break;
+
                 case '(':
                     tokens.push_back({ TokenType::LEFTPAREN,"(",i,std::nullopt });
                     break;

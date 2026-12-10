@@ -7,13 +7,18 @@
 enum class TokenType
 {
     NUMBER,
+
     PLUS,
     MINUS,
-    UNARYMINUS,
     MULTIPLY,
     DIVIDE,
+    POWER,
+
+    UNARYMINUS,
+
     LEFTPAREN,
     RIGHTPAREN,
+
     END
 };
 

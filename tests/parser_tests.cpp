@@ -260,3 +260,50 @@ TEST_F(ParserTests, MissingEndToken)
         std::runtime_error
     );
 }
+
+
+TEST_F(ParserTests, UnaryPlus)
+{
+    auto rpn = parse({
+        operation(TokenType::PLUS),
+        number(5)
+        });
+
+    ASSERT_EQ(rpn.size(), 1);
+
+    EXPECT_EQ(rpn[0].type, TokenType::NUMBER);
+    EXPECT_DOUBLE_EQ(*rpn[0].numberValue, 5.0);
+}
+
+TEST_F(ParserTests, UnaryPlusBeforeSubtraction)
+{
+    auto rpn = parse({
+        operation(TokenType::PLUS),
+        number(2),
+        operation(TokenType::MINUS),
+        number(2)
+        });
+
+    ASSERT_EQ(rpn.size(), 3);
+
+    EXPECT_EQ(rpn[0].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[1].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[2].type, TokenType::MINUS);
+}
+
+TEST_F(ParserTests, UnaryPlusAfterMultiplication)
+{
+    auto rpn = parse({
+        number(2),
+        operation(TokenType::MULTIPLY),
+        operation(TokenType::PLUS),
+        number(3)
+        });
+
+    ASSERT_EQ(rpn.size(), 3);
+
+    EXPECT_EQ(rpn[0].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[1].type, TokenType::NUMBER);
+    EXPECT_EQ(rpn[2].type, TokenType::MULTIPLY);
+}
+
