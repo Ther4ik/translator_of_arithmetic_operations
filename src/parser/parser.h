@@ -227,10 +227,10 @@ public:
             std::vector<Token> expressionTokens(tokens.begin() + 2, tokens.end());                                           // правая часть выражения 
             std::vector<Token> rpn = parse(expressionTokens);
 
-            return  { StatementType::ASSIGNMENT,variableName,rpn };
+            return  { StatementType::ASSIGNMENT,variableName,rpn };         // мы даём значение перменной 
         }
 
-        return { StatementType::EXPRESSION,"", parse(tokens) };
+        return { StatementType::EXPRESSION,"", parse(tokens) };    // вместо переменной у нас полноценное выражение 
     };
 
 };

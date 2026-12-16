@@ -33,7 +33,7 @@ public:
 				if (it == variables.end())
 					throw std::runtime_error("Undefined variable: " + currentToken.lexeme);
 
-				numberStack.push(it->second);
+				numberStack.push(it->second);     // передаём значение в перменной в стек чисел
 				break;
 			}
 			case TokenType::UNARYMINUS:

@@ -6,12 +6,12 @@
 #include <vector>
 #include "token.h"
 
-using VariableTable = std::unordered_map<std::string, double>;
+using VariableTable = std::unordered_map<std::string, double>;  //переменная + значение
 
 enum class StatementType
 {
-    EXPRESSION,
-    ASSIGNMENT
+    EXPRESSION,      // выражение 
+    ASSIGNMENT      // переменная 
 };
 
 struct ParsedStatement
