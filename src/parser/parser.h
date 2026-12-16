@@ -5,6 +5,7 @@
 #include <string>
 #include "../common/token.h"
 #include "../common/myStack.h"
+#include "../common/variableTable.h"
 
 bool isBinaryOperator(TokenType type) 
 {
@@ -125,7 +126,7 @@ public:
                 return output;
             }
 
-            if (currentToken.type == TokenType::NUMBER)
+            if (currentToken.type == TokenType::NUMBER || currentToken.type == TokenType::IDENTIFIER)
             {
                 if (!expectOperand)
                 {
@@ -215,6 +216,21 @@ public:
         }
 
         throw std::runtime_error("Missing End token");
+    };
+
+    ParsedStatement parseStatement(const std::vector<Token>& tokens) const
+    {
+        if (tokens.size() >= 2 && tokens[0].type == TokenType::IDENTIFIER && tokens[1].type == TokenType::ASSIGN)                 // проверяем, начинается ли строка с конструкции IDENTIFIER ASSIGN
+        {
+            std::string variableName = tokens[0].lexeme;
+
+            std::vector<Token> expressionTokens(tokens.begin() + 2, tokens.end());                                           // правая часть выражения 
+            std::vector<Token> rpn = parse(expressionTokens);
+
+            return  { StatementType::ASSIGNMENT,variableName,rpn };
+        }
+
+        return { StatementType::EXPRESSION,"", parse(tokens) };
     };
 };
 #endif  // __PARSER.H__

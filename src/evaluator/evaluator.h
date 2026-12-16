@@ -5,11 +5,12 @@
 #include <string>
 #include "../common/myStack.h"
 #include "../common/token.h"
+#include "../common/variableTable.h"
 
 class Evaluator
 {
 public:
-	double evaluate(const std::vector<Token>& rpn) const
+	double evaluate(const std::vector<Token>& rpn, const VariableTable& variables) const
 	{
 		myStack<double> numberStack;
 
@@ -23,6 +24,16 @@ public:
 					throw std::runtime_error("Number token has no value at position " + std::to_string(currentToken.position));
 
 				numberStack.push(*currentToken.numberValue);
+				break;
+			}
+			case TokenType::IDENTIFIER:
+			{
+				auto it = variables.find(currentToken.lexeme);
+
+				if (it == variables.end())
+					throw std::runtime_error("Undefined variable: " + currentToken.lexeme);
+
+				numberStack.push(it->second);
 				break;
 			}
 			case TokenType::UNARYMINUS:

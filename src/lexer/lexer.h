@@ -51,6 +51,18 @@ public:
                 continue;
             }
 
+            if (std::isalpha(static_cast<unsigned char>(c)) || c == '_')                                 // распазноём переменную 
+            {
+                std::size_t start = i;
+
+                while (i < expression.size() && (std::isalnum(static_cast<unsigned char>(expression[i])) || expression[i] == '_')) i++;
+
+                std::string identifier = expression.substr(start, i - start);
+
+                tokens.push_back({TokenType::IDENTIFIER,identifier,start,std::nullopt});
+                continue;
+            }
+
                 switch (c)
                 {
                 case '-':
@@ -79,6 +91,10 @@ public:
 
                 case ')':
                     tokens.push_back({ TokenType::RIGHTPAREN,")",i,std::nullopt });
+                    break;
+
+                case '=':
+                    tokens.push_back({TokenType::ASSIGN,"=",i,std::nullopt });
                     break;
 
                 default:

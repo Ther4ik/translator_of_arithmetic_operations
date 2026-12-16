@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Основная программа
 add_executable(ArithmeticTranslator
     src/main.cpp
-)
+ src/common/variableTable.h)
 
 # Подключение GoogleTest
 include(FetchContent)
@@ -30,8 +30,7 @@ enable_testing()
 add_executable(ArithmeticTranslatorTests
     tests/evaluator_tests.cpp
     tests/lexer_tests.cpp
-    tests/parser_tests.cpp
-)
+    tests/parser_tests.cpp)
 
 target_link_libraries(ArithmeticTranslatorTests
     PRIVATE
