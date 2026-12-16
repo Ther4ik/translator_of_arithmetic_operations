@@ -13,7 +13,7 @@
 
     void clearScreen()
     {
-        std::system("cls"); // Для Windows
+        std::system("cls");
     }
 
     void showMenu()
@@ -101,7 +101,6 @@
         std::cout << '\n';
     }
 
-    // Возвращает false, если пользователь завершил ввод через EOF.
     bool runCalculator(
         const Lexer& lexer,
         const Parser& parser,
@@ -129,9 +128,7 @@
 
             try
             {
-                // 1. Лексический анализ
-                const std::vector<Token> tokens =
-                    lexer.tokenize(expression);
+                const std::vector<Token> tokens = lexer.tokenize(expression);
 
                 const ParsedStatement statement = parser.parseStatement(tokens);                       // проверяем: это выражение или присваивание?
                 const double result = evaluator.evaluate(statement.rpn, variables);                    // вычисляем правую часть выражения
